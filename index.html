@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberLens — Vision par ordinateur</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef3fa;
+      --border: #dce4f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --neutral: #d97706;
+      --neutral-bg: #fffbeb;
+      --neutral-border: #fde68a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 16px 24px;
+      gap: 16px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .viewer-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    video,
+    #captured-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #captured-img {
+      display: none;
+    }
+
+    /* Superposition pendant l'analyse de la photo figée */
+    .analysis-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(244, 247, 251, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .analysis-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 4px solid #cbd5e1;
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      box-shadow: 0 0 12px rgba(2, 132, 199, 0.7);
+      animation: scan 1.2s ease-in-out infinite;
+    }
+
+    .analysis-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes scan {
+      0% { top: 8%; }
+      50% { top: 90%; }
+      100% { top: 8%; }
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    #resultat-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    #resultat-card.detected {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    #resultat-card.unknown {
+      background: var(--neutral-bg);
+      border-color: var(--neutral-border);
+    }
+
+    #resultat-card.reveal {
+      animation: popReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popReveal {
+      0% {
+        opacity: 0.35;
+        transform: translateY(8px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .result-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    #label-principal {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+      color: var(--text-main);
+    }
+
+    #resultat-card.detected #label-principal {
+      color: var(--success);
+    }
+
+    #resultat-card.unknown #label-principal {
+      color: var(--neutral);
+    }
+
+    #details-scores {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">CL</div>
+      <div>
+        <h1 class="brand-title">CyberLens</h1>
+        <div class="brand-sub">Analyse photo par vision IA</div>
+      </div>
+    </div>
+    <button id="switch-cam" class="btn-secondary" type="button">Changer caméra</button>
+  </header>
+
+  <main class="viewer-card">
+    <div class="stage">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="captured-img" alt="Photo capturée pour analyse" />
+
+      <div id="analysis-overlay" class="analysis-overlay">
+        <div class="scan-line"></div>
+        <div class="spinner"></div>
+        <div class="analysis-text">Analyse de l'image en cours...</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="capture-btn" class="btn-primary" type="button" disabled>
+        Prendre une photo
+      </button>
+      <button id="reset-btn" class="btn-secondary" type="button" style="display: none;">
+        Nouvelle photo
+      </button>
+    </div>
+  </main>
+
+  <!-- Canvas caché 96x96 pour l'inférence Edge Impulse + canvas pleine taille pour l'aperçu figé -->
+  <canvas id="inference-canvas" width="96" height="96" hidden></canvas>
+  <canvas id="snapshot-canvas" hidden></canvas>
+
+  <section id="resultat-card" aria-live="polite">
+    <div class="result-kicker">Diagnostic CyberLens</div>
+    <div id="label-principal">Initialisation du modèle...</div>
+    <div id="details-scores">Chargement du moteur WebAssembly</div>
+  </section>
+
+  <script src="edge-impulse-standalone.js"></script>
+  <script>
+    let runtimeReady = false;
+    let moduleInitialized = false;
+
+    const prevOnRuntimeInitialized = Module.onRuntimeInitialized;
+    Module.onRuntimeInitialized = function () {
+      if (typeof prevOnRuntimeInitialized === "function") {
+        prevOnRuntimeInitialized();
+      }
+      runtimeReady = true;
+    };
+
+    class EdgeImpulseClassifier {
+      async init() {
+        if (!runtimeReady) {
+          await new Promise((resolve) => {
+            const prev = Module.onRuntimeInitialized;
+            Module.onRuntimeInitialized = function () {
+              if (typeof prev === "function") prev();
+              runtimeReady = true;
+              resolve();
+            };
+          });
+        }
+        if (!moduleInitialized) {
+          const ret = Module.init();
+          if (typeof ret === "number" && ret !== 0) {
+            throw new Error("Module.init() a échoué avec le code " + ret);
+          }
+          moduleInitialized = true;
+        }
+      }
+
+      classify(rawData, debug = false) {
+        if (!moduleInitialized) {
+          throw new Error("Module non initialisé");
+        }
+        const obj = this._arrayToHeap(rawData);
+        const ret = Module.run_classifier(obj.buffer.byteOffset, rawData.length, debug);
+        Module._free(obj.ptr);
+
+        if (ret.result !== 0) {
+          throw new Error("Échec de la classification (code : " + ret.result + ")");
+        }
+
+        const jsResult = { anomaly: ret.anomaly, results: [] };
+        for (let cx = 0; cx < ret.size(); cx++) {
+          const c = ret.get(cx);
+          jsResult.results.push({ label: c.label, value: c.value });
+          c.delete();
+        }
+        ret.delete();
+        return jsResult;
+      }
+
+      _arrayToHeap(data) {
+        const typedArray = new Float32Array(data);
+        const numBytes = typedArray.length * typedArray.BYTES_PER_ELEMENT;
+        const ptr = Module._malloc(numBytes);
+        const heapBytes = new Uint8Array(Module.HEAPU8.buffer, ptr, numBytes);
+        heapBytes.set(new Uint8Array(typedArray.buffer));
+        return { ptr, buffer: heapBytes };
+      }
+    }
+
+    const video = document.getElementById("video");
+    const capturedImg = document.getElementById("captured-img");
+    const overlay = document.getElementById("analysis-overlay");
+    const captureBtn = document.getElementById("capture-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const switchBtn = document.getElementById("switch-cam");
+
+    const infCanvas = document.getElementById("inference-canvas");
+    const infCtx = infCanvas.getContext("2d", { willReadFrequently: true });
+    const snapCanvas = document.getElementById("snapshot-canvas");
+    const snapCtx = snapCanvas.getContext("2d");
+
+    const resultCard = document.getElementById("resultat-card");
+    const labelEl = document.getElementById("label-principal");
+    const detailsEl = document.getElementById("details-scores");
+
+    const SEUIL_CONFIANCE = 0.60;
+    const DUREE_ANIMATION_MS = 1200; // Temps de chargement visible avant révélation
+
+    let classifier = null;
+    let currentStream = null;
+    let facingMode = "environment";
+
+    async function startCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach((t) => t.stop());
+      }
+      currentStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facingMode } },
+        audio: false
+      });
+      video.srcObject = currentStream;
+    }
+
+    function formatLabel(rawLabel) {
+      const norm = (rawLabel || "").toLowerCase().trim();
+      if (norm === "un book") return "UN LIVRE";
+      if (norm === "un stylo") return "UN STYLO";
+      if (norm === "unknown" || norm === "uncertain") return "RIEN / INCONNU";
+      return rawLabel;
+    }
+
+    function extractFeaturesFromImage(sourceEl) {
+      infCtx.drawImage(sourceEl, 0, 0, infCanvas.width, infCanvas.height);
+      const rgba = infCtx.getImageData(0, 0, infCanvas.width, infCanvas.height).data;
+      const features = new Array(infCanvas.width * infCanvas.height);
+      for (let i = 0, j = 0; i < rgba.length; i += 4, j++) {
+        features[j] = (rgba[i] << 16) + (rgba[i + 1] << 8) + rgba[i + 2];
+      }
+      return features;
+    }
+
+    function resetToLiveCamera() {
+      capturedImg.style.display = "none";
+      video.style.display = "block";
+      overlay.classList.remove("active");
+
+      captureBtn.disabled = false;
+      captureBtn.textContent = "Prendre une photo";
+      resetBtn.style.display = "none";
+      switchBtn.disabled = false;
+
+      resultCard.className = "";
+      labelEl.textContent = "Prêt à analyser";
+      detailsEl.textContent = "Cadrez un objet puis appuyez sur « Prendre une photo »";
+    }
+
+    async function captureAndAnalyze() {
+      if (!classifier || video.readyState < 2) return;
+
+      // 1. Figer la photo nette depuis le flux vidéo
+      const w = video.videoWidth || 640;
+      const h = video.videoHeight || 480;
+      snapCanvas.width = w;
+      snapCanvas.height = h;
+      snapCtx.drawImage(video, 0, 0, w, h);
+
+      capturedImg.src = snapCanvas.toDataURL("image/jpeg", 0.92);
+      video.style.display = "none";
+      capturedImg.style.display = "block";
+
+      // 2. Afficher le spinner et la ligne de balayage sur la photo figée
+      overlay.classList.add("active");
+      captureBtn.disabled = true;
+      switchBtn.disabled = true;
+      resultCard.className = "";
+      labelEl.textContent = "Analyse en cours...";
+      detailsEl.textContent = "Traitement de l'image par CyberLens";
+
+      const startTime = performance.now();
+
+      try {
+        const features = extractFeaturesFromImage(snapCanvas);
+        const res = classifier.classify(features);
+        const results = Array.isArray(res?.results) ? [...res.results] : [];
+        results.sort((a, b) => b.value - a.value);
+
+        // Laisser l'animation tourner au moins DUREE_ANIMATION_MS pour un rendu fluide
+        const elapsed = performance.now() - startTime;
+        if (elapsed < DUREE_ANIMATION_MS) {
+          await new Promise((r) => setTimeout(r, DUREE_ANIMATION_MS - elapsed));
+        }
+
+        // 3. Révéler le résultat en bas avec animation
+        overlay.classList.remove("active");
+
+        const best = results[0];
+        const scoresText = results
+          .map((r) => `${formatLabel(r.label)} : ${(r.value * 100).toFixed(0)}%`)
+          .join("  •  ");
+
+        const bestNorm = (best?.label || "").toLowerCase().trim();
+        const isObjectRecognized =
+          best &&
+          best.value >= SEUIL_CONFIANCE &&
+          bestNorm !== "unknown" &&
+          bestNorm !== "uncertain";
+
+        resultCard.classList.remove("detected", "unknown", "reveal");
+        void resultCard.offsetWidth; // relance l'animation CSS
+
+        if (isObjectRecognized) {
+          resultCard.classList.add("detected", "reveal");
+          labelEl.textContent = `C'est ${formatLabel(best.label)} (${(best.value * 100).toFixed(0)}%)`;
+        } else {
+          resultCard.classList.add("unknown", "reveal");
+          labelEl.textContent = "RIEN / INCONNU";
+        }
+
+        detailsEl.textContent = scoresText || "Aucun score disponible";
+        resetBtn.style.display = "inline-block";
+        captureBtn.textContent = "Reprendre";
+        captureBtn.disabled = false;
+      } catch (err) {
+        overlay.classList.remove("active");
+        resultCard.className = "unknown";
+        labelEl.textContent = "Erreur d'analyse";
+        detailsEl.textContent = err.message;
+        resetBtn.style.display = "inline-block";
+        captureBtn.disabled = false;
+      }
+    }
+
+    captureBtn.addEventListener("click", captureAndAnalyze);
+    resetBtn.addEventListener("click", resetToLiveCamera);
+
+    switchBtn.addEventListener("click", async () => {
+      facingMode = facingMode === "environment" ? "user" : "environment";
+      try {
+        await startCamera();
+      } catch (err) {
+        detailsEl.textContent = `Caméra : ${err.message}`;
+      }
+    });
+
+    async function init() {
+      try {
+        classifier = new EdgeImpulseClassifier();
+        await classifier.init();
+        await startCamera();
+        resetToLiveCamera();
+      } catch (err) {
+        labelEl.textContent = "Erreur de démarrage";
+        detailsEl.textContent = err.message;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
