@@ -3,106 +3,205 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CyberLens — Vision par ordinateur</title>
+  <title>CyberLens — Vision par Ordinateur IA</title>
+  <link rel="icon" href="logo-cyberlens.png" />
   <style>
     :root {
       --bg-page: #f4f7fb;
-      --bg-card: #ffffff;
-      --bg-subtle: #eef3fa;
-      --border: #dce4f0;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --border: #cbd5e1;
+      --border-glow: #38bdf8;
       --text-main: #0f172a;
-      --text-muted: #475569;
+      --text-muted: #64748b;
       --accent: #0284c7;
-      --accent-hover: #0369a1;
+      --secondary: #2563eb;
       --success: #16a34a;
       --success-bg: #f0fdf4;
       --success-border: #bbf7d0;
-      --neutral: #d97706;
-      --neutral-bg: #fffbeb;
-      --neutral-border: #fde68a;
+      --neutral: #64748b;
+      --neutral-bg: #f8fafc;
+      --neutral-border: #e2e8f0;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
       min-height: 100vh;
       background-color: var(--bg-page);
-      background-image:
-        radial-gradient(#cbd5e1 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: var(--text-main);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 16px 24px;
+      padding: 16px;
       gap: 16px;
+      position: relative;
+      overflow-x: hidden;
     }
 
+    /* Fond E-Tech Animé */
+    .etech-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.08) 0%, transparent 42%),
+        var(--bg-page);
+      overflow: hidden;
+    }
+
+    .etech-grid {
+      position: absolute;
+      inset: -48px;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+      animation: driftGrid 24s linear infinite;
+      mask-image: radial-gradient(circle at center, #000 68%, transparent 100%);
+      -webkit-mask-image: radial-gradient(circle at center, #000 68%, transparent 100%);
+    }
+
+    @keyframes driftGrid {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(28px, 28px, 0); }
+    }
+
+    .etech-wave {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border: 1px solid rgba(2, 132, 199, 0.09);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: pulseRadar 8s linear infinite;
+      pointer-events: none;
+    }
+
+    .etech-wave:nth-child(2) {
+      animation-delay: 2.6s;
+    }
+
+    .etech-wave:nth-child(3) {
+      animation-delay: 5.2s;
+    }
+
+    @keyframes pulseRadar {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
+      15% { opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(2.15); opacity: 0; }
+    }
+
+    .etech-node {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(2, 132, 199, 0.25);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+      animation: floatNode 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .etech-node.n1 { top: 18%; left: 16%; animation-delay: 0s; }
+    .etech-node.n2 { top: 26%; right: 18%; animation-delay: 1.8s; }
+    .etech-node.n3 { bottom: 22%; left: 20%; animation-delay: 3.4s; }
+    .etech-node.n4 { bottom: 16%; right: 15%; animation-delay: 5s; }
+
+    @keyframes floatNode {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.45; }
+      50% { transform: translateY(-10px) scale(1.25); opacity: 0.9; }
+    }
+
+    /* En-tête */
     header {
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      border-radius: 16px;
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      gap: 12px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.95rem;
-      display: grid;
-      place-items: center;
-      letter-spacing: -0.02em;
+    .brand-logo-container {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffffff, #eef6ff);
+      border: 1px solid #bae6fd;
+      border-radius: 13px;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);
+      flex-shrink: 0;
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
     }
 
     .brand-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin: 0;
-      line-height: 1.2;
+      font-size: 1.15rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--text-main), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.01em;
     }
 
     .brand-sub {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
+      font-weight: 600;
     }
 
     .btn-secondary {
-      background: var(--bg-subtle);
+      background: #ffffff;
       color: var(--text-main);
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background: #e2e8f0;
-      border-color: #cbd5e1;
+      background: #f8fafc;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(0);
     }
 
     .btn-secondary:disabled {
@@ -110,28 +209,101 @@
       cursor: not-allowed;
     }
 
+    /* Viewer & Cadre Photo Innovant */
     .viewer-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .stage {
+    .stage-wrapper {
       position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #e2e8f0;
-      border-radius: 12px;
+      border-radius: 16px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      background: #0f172a;
+      aspect-ratio: 4 / 3;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      box-shadow:
+        inset 0 0 36px rgba(2, 132, 199, 0.22),
+        0 8px 24px rgba(15, 23, 42, 0.08);
     }
+
+    /* Viseur de Vision par Ordinateur */
+    .vision-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .vision-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid var(--border-glow);
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+    }
+
+    .corner-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; border-top-left-radius: 4px; }
+    .corner-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; border-top-right-radius: 4px; }
+    .corner-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; border-bottom-left-radius: 4px; }
+    .corner-br { bottom: 12px; right: 12px; border-left: none; border-top: none; border-bottom-right-radius: 4px; }
+
+    .vision-reticle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      opacity: 0.65;
+    }
+
+    .vision-reticle::before,
+    .vision-reticle::after {
+      content: '';
+      position: absolute;
+      background: var(--border-glow);
+    }
+
+    .vision-reticle::before {
+      top: 50%; left: 0; right: 0; height: 1.5px; transform: translateY(-50%);
+    }
+
+    .vision-reticle::after {
+      left: 50%; top: 0; bottom: 0; width: 1.5px; transform: translateX(-50%);
+    }
+
+    .vision-reticle-circle {
+      position: absolute;
+      inset: 7px;
+      border: 1.5px solid var(--border-glow);
+      border-radius: 50%;
+    }
+
+    .calib-marks {
+      position: absolute;
+      font-size: 0.62rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: rgba(255, 255, 255, 0.65);
+      background: rgba(15, 23, 42, 0.35);
+      padding: 2px 6px;
+      border-radius: 4px;
+      z-index: 3;
+    }
+
+    .calib-tl { top: 14px; left: 42px; }
+    .calib-tr { top: 14px; right: 42px; }
+    .calib-br { bottom: 14px; right: 42px; }
 
     video,
     #captured-img {
@@ -145,31 +317,23 @@
       display: none;
     }
 
-    /* Superposition pendant l'analyse de la photo figée */
+    /* Overlay d'Analyse */
     .analysis-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(244, 247, 251, 0.76);
-      backdrop-filter: blur(4px);
+      background: rgba(244, 247, 251, 0.82);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      z-index: 5;
+      gap: 14px;
+      z-index: 4;
     }
 
     .analysis-overlay.active {
       display: flex;
-    }
-
-    .spinner {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 4px solid #cbd5e1;
-      border-top-color: var(--accent);
-      animation: spin 0.8s linear infinite;
     }
 
     .scan-line {
@@ -177,19 +341,47 @@
       left: 0;
       right: 0;
       height: 3px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      box-shadow: 0 0 12px rgba(2, 132, 199, 0.7);
-      animation: scan 1.2s ease-in-out infinite;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--border-glow), var(--accent), transparent);
+      box-shadow: 0 0 16px var(--border-glow), 0 0 8px var(--accent);
+      animation: scan 1.4s ease-in-out infinite;
+    }
+
+    .spinner-box {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3.5px solid rgba(2, 132, 199, 0.14);
+      border-top-color: var(--accent);
+      animation: spin 0.9s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+    }
+
+    .spinner-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent);
     }
 
     .analysis-text {
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       color: var(--text-main);
-      background: rgba(255, 255, 255, 0.9);
-      padding: 6px 14px;
+      background: #ffffff;
+      padding: 8px 18px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
 
     @keyframes spin {
@@ -197,11 +389,12 @@
     }
 
     @keyframes scan {
-      0% { top: 8%; }
-      50% { top: 90%; }
-      100% { top: 8%; }
+      0% { top: 6%; }
+      50% { top: 92%; }
+      100% { top: 6%; }
     }
 
+    /* Bouton Principal Innovant */
     .controls {
       display: flex;
       gap: 10px;
@@ -209,81 +402,114 @@
 
     .btn-primary {
       flex: 1;
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
       color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 18px;
-      font-size: 0.98rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 0.96rem;
       font-weight: 700;
+      letter-spacing: 0.01em;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow:
+        0 6px 18px rgba(37, 99, 235, 0.26),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.36);
     }
 
     .btn-primary:active:not(:disabled) {
-      transform: scale(0.99);
+      transform: translateY(0);
     }
 
     .btn-primary:disabled {
-      opacity: 0.55;
+      opacity: 0.6;
       cursor: not-allowed;
+      transform: none;
     }
 
+    /* Zone de Diagnostic */
     #resultat-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 16px;
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-radius: 18px;
+      padding: 16px;
       text-align: center;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     #resultat-card.detected {
       background: var(--success-bg);
       border-color: var(--success-border);
+      box-shadow: 0 8px 30px rgba(22, 163, 74, 0.09);
     }
 
     #resultat-card.unknown {
       background: var(--neutral-bg);
       border-color: var(--neutral-border);
+      box-shadow: 0 8px 30px rgba(100, 116, 139, 0.06);
     }
 
     #resultat-card.reveal {
-      animation: popReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: popReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes popReveal {
-      0% {
-        opacity: 0.35;
-        transform: translateY(8px) scale(0.98);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      0% { opacity: 0.4; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-kicker-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pulse-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    #resultat-card.detected .pulse-indicator {
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success);
+    }
+
+    #resultat-card.unknown .pulse-indicator {
+      background: #94a3b8;
     }
 
     .result-kicker {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 6px;
     }
 
     #label-principal {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 800;
-      margin: 0 0 6px 0;
+      margin: 0 0 8px 0;
       color: var(--text-main);
+      letter-spacing: -0.01em;
     }
 
     #resultat-card.detected #label-principal {
@@ -291,41 +517,109 @@
     }
 
     #resultat-card.unknown #label-principal {
-      color: var(--neutral);
+      color: #334155;
     }
 
-    #details-scores {
-      font-size: 0.85rem;
+    .scores-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .score-chip {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
       color: var(--text-muted);
+    }
+
+    .score-chip.active {
+      background: rgba(2, 132, 199, 0.09);
+      border-color: rgba(2, 132, 199, 0.28);
+      color: var(--accent);
+    }
+
+    .score-chip.active-success {
+      background: rgba(22, 163, 74, 0.09);
+      border-color: rgba(22, 163, 74, 0.28);
+      color: #15803d;
     }
   </style>
 </head>
 <body>
+
+  <!-- Fond E-Tech Animé -->
+  <div class="etech-bg" aria-hidden="true">
+    <div class="etech-grid"></div>
+    <div class="etech-wave"></div>
+    <div class="etech-wave"></div>
+    <div class="etech-wave"></div>
+    <div class="etech-node n1"></div>
+    <div class="etech-node n2"></div>
+    <div class="etech-node n3"></div>
+    <div class="etech-node n4"></div>
+  </div>
+
+  <!-- En-tête avec Logo CL + Viseur -->
   <header>
     <div class="brand">
-      <div class="brand-badge">CL</div>
-      <div>
+      <div class="brand-logo-container">
+        <img
+          src="logo-cyberlens.png"
+          alt="Logo CyberLens"
+          style="width: 100%; height: 100%; object-fit: cover; border-radius: 11px;"
+        />
+      </div>
+      <div class="brand-info">
         <h1 class="brand-title">CyberLens</h1>
-        <div class="brand-sub">Analyse photo par vision IA</div>
+        <div class="brand-sub">Computer Vision • Edge AI</div>
       </div>
     </div>
-    <button id="switch-cam" class="btn-secondary" type="button">Changer caméra</button>
+    <button id="switch-cam" class="btn-secondary" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+      Caméra
+    </button>
   </header>
 
+  <!-- Viewer & Cadre Photo -->
   <main class="viewer-card">
-    <div class="stage">
+    <div class="stage-wrapper">
       <video id="video" autoplay playsinline muted></video>
       <img id="captured-img" alt="Photo capturée pour analyse" />
 
+      <!-- Viseur de Vision par Ordinateur -->
+      <div class="vision-overlay">
+        <div class="vision-corner corner-tl"></div>
+        <div class="vision-corner corner-tr"></div>
+        <div class="vision-corner corner-bl"></div>
+        <div class="vision-corner corner-br"></div>
+        <div class="vision-reticle">
+          <div class="vision-reticle-circle"></div>
+        </div>
+        <div class="calib-marks calib-tl">CV_96x96_RGB</div>
+        <div class="calib-marks calib-tr">LIVE_FEED</div>
+        <div class="calib-marks calib-br">THR_0.60</div>
+      </div>
+
+      <!-- Overlay d'Analyse -->
       <div id="analysis-overlay" class="analysis-overlay">
         <div class="scan-line"></div>
-        <div class="spinner"></div>
-        <div class="analysis-text">Analyse de l'image en cours...</div>
+        <div class="spinner-box">
+          <div class="spinner-ring"></div>
+          <div class="spinner-dot"></div>
+        </div>
+        <div class="analysis-text">ANALYSE EN COURS...</div>
       </div>
     </div>
 
     <div class="controls">
       <button id="capture-btn" class="btn-primary" type="button" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
         Prendre une photo
       </button>
       <button id="reset-btn" class="btn-secondary" type="button" style="display: none;">
@@ -334,14 +628,20 @@
     </div>
   </main>
 
-  <!-- Canvas caché 96x96 pour l'inférence Edge Impulse + canvas pleine taille pour l'aperçu figé -->
+  <!-- Canvas cachés -->
   <canvas id="inference-canvas" width="96" height="96" hidden></canvas>
   <canvas id="snapshot-canvas" hidden></canvas>
 
+  <!-- Zone de Diagnostic -->
   <section id="resultat-card" aria-live="polite">
-    <div class="result-kicker">Diagnostic CyberLens</div>
-    <div id="label-principal">Initialisation du modèle...</div>
-    <div id="details-scores">Chargement du moteur WebAssembly</div>
+    <div class="result-kicker-wrapper">
+      <div class="pulse-indicator"></div>
+      <div class="result-kicker">Diagnostic CyberLens</div>
+    </div>
+    <div id="label-principal">Initialisation...</div>
+    <div id="details-scores" class="scores-container">
+      <div class="score-chip">Chargement du modèle WebAssembly</div>
+    </div>
   </section>
 
   <script src="edge-impulse-standalone.js"></script>
@@ -427,7 +727,7 @@
     const detailsEl = document.getElementById("details-scores");
 
     const SEUIL_CONFIANCE = 0.60;
-    const DUREE_ANIMATION_MS = 1200; // Temps de chargement visible avant révélation
+    const DUREE_ANIMATION_MS = 1200;
 
     let classifier = null;
     let currentStream = null;
@@ -468,19 +768,21 @@
       overlay.classList.remove("active");
 
       captureBtn.disabled = false;
-      captureBtn.textContent = "Prendre une photo";
+      captureBtn.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+        Prendre une photo
+      `;
       resetBtn.style.display = "none";
       switchBtn.disabled = false;
 
       resultCard.className = "";
       labelEl.textContent = "Prêt à analyser";
-      detailsEl.textContent = "Cadrez un objet puis appuyez sur « Prendre une photo »";
+      detailsEl.innerHTML = `<div class="score-chip">Cadrez un objet puis appuyez sur « Prendre une photo »</div>`;
     }
 
     async function captureAndAnalyze() {
       if (!classifier || video.readyState < 2) return;
 
-      // 1. Figer la photo nette depuis le flux vidéo
       const w = video.videoWidth || 640;
       const h = video.videoHeight || 480;
       snapCanvas.width = w;
@@ -491,13 +793,12 @@
       video.style.display = "none";
       capturedImg.style.display = "block";
 
-      // 2. Afficher le spinner et la ligne de balayage sur la photo figée
       overlay.classList.add("active");
       captureBtn.disabled = true;
       switchBtn.disabled = true;
       resultCard.className = "";
       labelEl.textContent = "Analyse en cours...";
-      detailsEl.textContent = "Traitement de l'image par CyberLens";
+      detailsEl.innerHTML = `<div class="score-chip active">Traitement de l'image par CyberLens...</div>`;
 
       const startTime = performance.now();
 
@@ -507,20 +808,14 @@
         const results = Array.isArray(res?.results) ? [...res.results] : [];
         results.sort((a, b) => b.value - a.value);
 
-        // Laisser l'animation tourner au moins DUREE_ANIMATION_MS pour un rendu fluide
         const elapsed = performance.now() - startTime;
         if (elapsed < DUREE_ANIMATION_MS) {
           await new Promise((r) => setTimeout(r, DUREE_ANIMATION_MS - elapsed));
         }
 
-        // 3. Révéler le résultat en bas avec animation
         overlay.classList.remove("active");
 
         const best = results[0];
-        const scoresText = results
-          .map((r) => `${formatLabel(r.label)} : ${(r.value * 100).toFixed(0)}%`)
-          .join("  •  ");
-
         const bestNorm = (best?.label || "").toLowerCase().trim();
         const isObjectRecognized =
           best &&
@@ -529,25 +824,40 @@
           bestNorm !== "uncertain";
 
         resultCard.classList.remove("detected", "unknown", "reveal");
-        void resultCard.offsetWidth; // relance l'animation CSS
+        void resultCard.offsetWidth;
 
         if (isObjectRecognized) {
           resultCard.classList.add("detected", "reveal");
-          labelEl.textContent = `C'est ${formatLabel(best.label)} (${(best.value * 100).toFixed(0)}%)`;
+          labelEl.textContent = formatLabel(best.label);
         } else {
           resultCard.classList.add("unknown", "reveal");
           labelEl.textContent = "RIEN / INCONNU";
         }
 
-        detailsEl.textContent = scoresText || "Aucun score disponible";
+        let chipsHtml = "";
+        results.forEach((r) => {
+          const formatted = formatLabel(r.label);
+          const valPct = (r.value * 100).toFixed(0);
+          const isBest = r.label === best?.label;
+          let activeClass = "";
+          if (isBest) {
+            activeClass = isObjectRecognized ? "active-success" : "active";
+          }
+          chipsHtml += `<div class="score-chip ${activeClass}">${formatted} : ${valPct}%</div>`;
+        });
+        detailsEl.innerHTML = chipsHtml;
+
         resetBtn.style.display = "inline-block";
-        captureBtn.textContent = "Reprendre";
+        captureBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          Reprendre
+        `;
         captureBtn.disabled = false;
       } catch (err) {
         overlay.classList.remove("active");
         resultCard.className = "unknown";
         labelEl.textContent = "Erreur d'analyse";
-        detailsEl.textContent = err.message;
+        detailsEl.innerHTML = `<div class="score-chip">${err.message}</div>`;
         resetBtn.style.display = "inline-block";
         captureBtn.disabled = false;
       }
@@ -561,7 +871,7 @@
       try {
         await startCamera();
       } catch (err) {
-        detailsEl.textContent = `Caméra : ${err.message}`;
+        detailsEl.innerHTML = `<div class="score-chip">Caméra : ${err.message}</div>`;
       }
     });
 
@@ -573,7 +883,7 @@
         resetToLiveCamera();
       } catch (err) {
         labelEl.textContent = "Erreur de démarrage";
-        detailsEl.textContent = err.message;
+        detailsEl.innerHTML = `<div class="score-chip">${err.message}</div>`;
       }
     }
 
